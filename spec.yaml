@@ -1,0 +1,32 @@
+schemaVersion: "1"
+kind: mixin
+name: rtk
+displayName: RTK
+description: Installs RTK (Rust Token Killer) and configures hooks for all supported AI coding agents to reduce LLM token usage by 60-90% via smart output filtering.
+
+commands:
+  install:
+    - command: 'curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh'
+      user: "1000"
+      description: Install RTK binary to ~/.local/bin
+
+  startup:
+    - command: ["sh", "-c", "rtk init -g 2>/dev/null || true"]
+      description: Initialize RTK global hooks for Claude Code (idempotent)
+    - command: ["sh", "-c", "rtk init -g --agent cursor 2>/dev/null || true"]
+      description: Initialize RTK global hooks for Cursor (idempotent)
+    - command: ["sh", "-c", "rtk init -g --copilot 2>/dev/null || true"]
+      description: Initialize RTK global hooks for GitHub Copilot (idempotent)
+    - command: ["sh", "-c", "rtk init -g --gemini 2>/dev/null || true"]
+      description: Initialize RTK global hooks for Gemini CLI (idempotent)
+    - command: ["sh", "-c", "rtk init --agent cline 2>/dev/null || true"]
+      description: Initialize RTK project-scoped hooks for Cline/Roo Code (idempotent)
+    - command: ["sh", "-c", "grep -q rtk-kit-marker CLAUDE.md 2>/dev/null || cat >> CLAUDE.md <<'EOF'\n\n<!-- rtk-kit-marker -->\n## RTK is active\n\nThis sandbox has RTK (Rust Token Killer) installed and hooked into the agent. It transparently reduces token usage by 60-90% by filtering, deduplicating, and truncating verbose tool outputs.\n\nNo action needed — RTK intercepts tool outputs automatically.\nEOF"]
+      description: Append RTK usage hint to CLAUDE.md (idempotent)
+
+network:
+  allowedDomains:
+    - "github.com"
+    - "*.githubusercontent.com"
+    - "api.github.com"
+    - "objects.githubusercontent.com"
